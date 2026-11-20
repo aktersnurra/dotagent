@@ -9,6 +9,8 @@ import { NODE_H, NODE_W, type Scene, type SceneNode } from "./scene.ts"
 export interface CanvasProps {
   readonly scene: Scene
   readonly partsOf: (id: string) => number
+  /** Blocks picked out, such as the sections an answer cites. The rest step back. */
+  readonly lit: ReadonlyArray<string>
   readonly onOpen: (id: string) => void
 }
 
@@ -60,7 +62,7 @@ export const Canvas = (p: CanvasProps) => {
   const centre = () => ({ x: (box.current?.clientWidth ?? 0) / 2, y: (box.current?.clientHeight ?? 0) / 2 })
 
   return (
-    <div ref={box} class={`canvas${dragging ? " dragging" : ""}`} style={`--k:${vp.k};--x:${vp.x}px;--y:${vp.y}px`}
+    <div ref={box} class={`canvas${dragging ? " dragging" : ""}${p.lit.length > 0 ? " lighting" : ""}`} style={`--k:${vp.k};--x:${vp.x}px;--y:${vp.y}px`}
       onPointerDown={(ev) => {
         if ((ev.target as HTMLElement).closest(".node, .controls")) return
         drag.current = { x: ev.clientX, y: ev.clientY }
@@ -98,7 +100,7 @@ export const Canvas = (p: CanvasProps) => {
         </svg>
         {p.scene.labels.map((l) => <p key={l.text} class="lane" style={`left:${l.x}px;top:${l.y}px`}>{l.text}</p>)}
         {p.scene.nodes.map((n) => (
-          <div key={n.block.id} class="node" role="button" tabIndex={0} data-kind={n.block._tag}
+          <div key={n.block.id} class={p.lit.includes(n.block.id) ? "node lit" : "node"} role="button" tabIndex={0} data-kind={n.block._tag}
             style={`left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${NODE_H}px`}
             onClick={() => p.onOpen(n.block.id)}
             onKeyDown={(ev) => { if (ev.key === "Enter") p.onOpen(n.block.id) }}>

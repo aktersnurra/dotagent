@@ -1,19 +1,8 @@
 import { Match } from "effect"
 import type { AskFailed } from "./asker.ts"
 import { hunkLines } from "./hunk.ts"
+import { anchorText } from "./prompt.ts"
 import type { Block } from "./story.ts"
-
-export const anchorText = (b: Block) => b.anchors.map((a) => `${a.path}:${a.startLine}-${a.endLine}`).join(", ")
-
-export const promptFor = (b: Block, question: string, quote: string, earlier: ReadonlyArray<{ readonly q: string; readonly a: string }> = []) =>
-  `You are helping a reader understand code. Answer in at most 4 sentences.\n\n` +
-  `Block: ${b.title}\nAnchors (at the pinned revision): ${anchorText(b) || "none"}\n` +
-  `Story note: ${b.summary}\n` +
-  (b._tag === "CodeRef" ? `\nCode:\n${b.code}\n` : "") +
-  (b._tag === "Diff" ? `\nWhy it is read here: ${b.reason}\nChange:\n${b.hunks.map((h) => `${h.path}\n${h.patch}`).join("\n\n")}\n` : "") +
-  (quote === "" ? "" : `\nThe reader pointed at this passage: "${quote}"\n`) +
-  (earlier.length === 0 ? "" : `\nEarlier in this conversation:\n${earlier.map((t) => `Reader: ${t.q}\nYou: ${t.a}`).join("\n")}\n`) +
-  `\nQuestion: ${question}`
 
 export const reasonFor = (e: AskFailed) =>
   Match.value(e.code).pipe(

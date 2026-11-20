@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { Effect } from "effect"
 import { loadStory } from "../src/story.ts"
-import { outlineRows, readingOrder } from "../src/outline.ts"
+import { onTheMap, outlineRows, readingOrder } from "../src/outline.ts"
 
 const load = (name) =>
   Effect.runPromise(loadStory(JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"))))
@@ -49,4 +49,9 @@ test("reading order is every block exactly once, parts straight after their pare
     assert.equal(new Set(order).size, order.length)
     for (const b of story.blocks) if (b.parent !== undefined) assert.ok(order.indexOf(b.parent) < order.indexOf(b.id))
   }
+})
+
+test("sections shown on the map are the top-level blocks that hold the cited ones, once each", async () => {
+  const story = await load("dotagent-install.story.json")
+  assert.deepEqual(onTheMap(story, ["settings", "entry", "plugins", "conflict-rule"]), ["claude", "entry", "skills"])
 })

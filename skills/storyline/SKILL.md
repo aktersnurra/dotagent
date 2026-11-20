@@ -12,7 +12,9 @@ Shared parts for the story skills. Nothing here runs on its own.
 - `viewer/dist/index.html`: the viewer bundle, built from `viewer/src/`.
 - `viewer/dist/validate.mjs`: checks a story; with `--repo` checks its anchors and quoted code
   against the repo, and with `--diff` checks it against the real diff.
-- `viewer/server.mjs`: serves a story and answers questions through a headless harness. It keeps
+- `viewer/server.mjs`: serves a story and answers questions through a headless harness. With
+  `--repo <root>` the answerer runs in that repo with read-only tools (Read, Grep, Glob); answers
+  cite sections as `[[id]]`, which the viewer shows as links and can light up on the map. It keeps
   the reader's questions and answers in `<story>.comments.json` beside the story file.
 
 Skills that use it: `pr-story` and `codebase-story`.

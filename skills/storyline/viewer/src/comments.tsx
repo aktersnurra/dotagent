@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "preact/hooks"
 import { Match } from "effect"
 import { reasonFor } from "./body.tsx"
+import { citedIds, splitCitations } from "./cite.ts"
 import { Comment } from "./comment.ts"
 import { Icon, type IconName } from "./icons.tsx"
 
@@ -33,10 +34,42 @@ const Composer = (p: { c: Extract<Comment, { _tag: "Draft" }>; first: boolean; o
   )
 }
 
+/** What an answer's citations need: a section's label, a way to go there, and (with a map) to show them on it. */
+export interface Cites {
+  readonly label: (id: string) => string | undefined
+  readonly go: (id: string) => void
+  readonly showOnMap: ((ids: ReadonlyArray<string>) => void) | undefined
+}
+
+/** An answer, with each `[[id]]` it cites shown as a link to that section. */
+const Answer = (p: { text: string; streaming: boolean; cites: Cites }) => {
+  const known = (id: string) => p.cites.label(id) !== undefined
+  return (
+    <p class={p.streaming ? "a streaming" : "a"} aria-busy={p.streaming}>
+      {splitCitations(p.text, known).map((piece, i) =>
+        piece._tag === "Text" ? piece.text
+        : <button key={i} type="button" class="cite" title="Go to this section" onClick={() => p.cites.go(piece.id)}>{p.cites.label(piece.id)}</button>,
+      )}
+    </p>
+  )
+}
+
+const ShowOnMap = (p: { text: string; cites: Cites }) => {
+  const show = p.cites.showOnMap
+  const ids = citedIds(p.text, (id) => p.cites.label(id) !== undefined)
+  if (show === undefined || ids.length === 0) return null
+  return (
+    <button type="button" class="show-map" onClick={() => show(ids)}>
+      <Icon name="accountTree" />Show on the map
+    </button>
+  )
+}
+
 export interface ThreadProps {
   readonly quote: string
   /** The questions about one passage, oldest first. At most the last one is still a draft. */
   readonly turns: ReadonlyArray<Comment>
+  readonly cites: Cites
   readonly onChange: (c: Comment, text: string) => void
   readonly onAsk: (c: Comment) => void
   readonly onClose: () => void
@@ -49,7 +82,7 @@ export const Thread = (p: ThreadProps) => {
   const draft = p.turns.find((c) => c._tag === "Draft")
   const list = useRef<HTMLDivElement>(null)
   const last = asked.at(-1)
-  const tail = last?._tag === "Pending" ? last.partial : last?._tag === "Answered" ? last.answer : ""
+  const tail = last?._tag === "Pending" ? last.partial + last.activity : last?._tag === "Answered" ? last.answer : ""
   // Keep the newest words in view inside the thread only. The page itself must stay where the reader put it.
   useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight }, [asked.length, tail])
   return (
@@ -66,8 +99,10 @@ export const Thread = (p: ThreadProps) => {
               <p class="q">{c.text}</p>
               {Match.value(c).pipe(
                 Match.tagsExhaustive({
-                  Pending: (d) => <p class="a streaming" aria-busy="true">{d.partial}</p>,
-                  Answered: (d) => <p class="a">{d.answer}</p>,
+                  Pending: (d) => d.partial === "" && d.activity !== ""
+                    ? <p class="a activity" aria-busy="true" aria-live="polite">{d.activity}</p>
+                    : <Answer text={d.partial} streaming cites={p.cites} />,
+                  Answered: (d) => <><Answer text={d.answer} streaming={false} cites={p.cites} /><ShowOnMap text={d.answer} cites={p.cites} /></>,
                   Failed: (d) => (
                     <p class="a error">{reasonFor(d.error)}<Act icon="refresh" label="Try again" onClick={() => p.onAsk(d)} /></p>
                   ),

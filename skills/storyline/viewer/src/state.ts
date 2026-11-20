@@ -12,12 +12,16 @@ export interface ViewerState {
   /** Outline entries whose parts are folded away. */
   readonly collapsed: ReadonlyArray<string>
   readonly comments: ReadonlyArray<Comment>
+  /** Blocks picked out on the map, such as the sections an answer cites. */
+  readonly lit: ReadonlyArray<string>
 }
 
-export const initialState: ViewerState = { view: "read", current: undefined, visited: [], collapsed: [], comments: [] }
+export const initialState: ViewerState = { view: "read", current: undefined, visited: [], collapsed: [], comments: [], lit: [] }
 
 export type Action = Data.TaggedEnum<{
   SetView: { readonly view: View }
+  /** Show the map with these blocks picked out. */
+  ShowOnMap: { readonly ids: ReadonlyArray<string> }
   Go: { readonly id: string | undefined }
   ToggleCollapsed: { readonly id: string }
   /** Start a question about a passage of a block (an empty quote is the whole block). */
@@ -31,10 +35,12 @@ export const Action = Data.taggedEnum<Action>()
 export const reduce = (state: ViewerState, action: Action): ViewerState =>
   Match.value(action).pipe(
     Match.tagsExhaustive({
-      SetView: ({ view }) => ({ ...state, view }),
+      SetView: ({ view }) => ({ ...state, view, lit: [] }),
+      ShowOnMap: ({ ids }) => ({ ...state, view: "map" as const, lit: ids }),
       Go: ({ id }) => ({
         ...state,
         view: "read" as const,
+        lit: [],
         current: id,
         visited: id === undefined || state.visited.includes(id) ? state.visited : [...state.visited, id],
       }),

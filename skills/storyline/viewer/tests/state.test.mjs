@@ -77,3 +77,15 @@ test("a thread is removed whole, and other threads stay", () => {
   s = reduce(s, Action.RemoveThread({ blockId: "b", quote: "one" }))
   assert.deepEqual(s.comments.map((c) => c.id), ["c3"])
 })
+
+test("showing sections on the map switches to the map with them lit", () => {
+  const s = reduce(initialState, Action.ShowOnMap({ ids: ["a", "b"] }))
+  assert.equal(s.view, "map")
+  assert.deepEqual(s.lit, ["a", "b"])
+})
+
+test("leaving the map, or opening a section from it, puts the lights out", () => {
+  const lit = reduce(initialState, Action.ShowOnMap({ ids: ["a"] }))
+  assert.deepEqual(reduce(lit, Action.SetView({ view: "read" })).lit, [])
+  assert.deepEqual(reduce(lit, Action.Go({ id: "a" })).lit, [])
+})

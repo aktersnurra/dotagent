@@ -2,13 +2,14 @@ import { render } from "preact"
 import { useEffect, useReducer, useRef, useState } from "preact/hooks"
 import { Effect, Exit } from "effect"
 import { Asker, AskFailed } from "./asker.ts"
-import { promptFor } from "./body.tsx"
 import { Canvas } from "./canvas.tsx"
 import { Comment, cleanQuote, threadKey } from "./comment.ts"
+import type { Cites } from "./comments.tsx"
 import { Icon } from "./icons.tsx"
 import { Outline } from "./outline.tsx"
 import { findQuote } from "./mark.ts"
-import { readingOrder } from "./outline.ts"
+import { onTheMap, readingOrder } from "./outline.ts"
+import { promptFor } from "./prompt.ts"
 import { Document } from "./reading.tsx"
 import { fromSaved, toSaved } from "./saved.ts"
 import { sceneFor } from "./scene.ts"
@@ -179,10 +180,10 @@ const App = ({ story, comments }: { story: Story; comments: ReadonlyArray<Commen
     const before = state.comments.slice(0, state.comments.findIndex((x) => x.id === id))
     const earlier = before.flatMap((x) => (x._tag === "Answered" && x.blockId === blockId && x.quote === quote ? [{ q: x.text, a: x.answer }] : []))
     const set = (comment: Comment) => dispatch(Action.UpdateComment({ comment }))
-    set(Comment.Pending({ ...base, partial: "" }))
+    set(Comment.Pending({ ...base, partial: "", activity: "" }))
     const program = Effect.gen(function* () {
       const asker = yield* Asker
-      return yield* asker.ask(promptFor(b, text, quote, earlier), (whole) => set(Comment.Pending({ ...base, partial: whole })))
+      return yield* asker.ask(promptFor(story, b, text, quote, earlier), (p) => set(Comment.Pending({ ...base, partial: p.text, activity: p.activity })))
     }).pipe(Effect.provide(window.claude ? Asker.artifact : Asker.local))
     void Effect.runPromiseExit(program).then((exit) => {
       // While the thread is still open, the next question can be typed straight away.
@@ -199,6 +200,13 @@ const App = ({ story, comments }: { story: Story; comments: ReadonlyArray<Commen
           : new AskFailed({ code: "defect", message: "Unexpected failure.", partial: undefined }),
       }))
     })
+  }
+
+  // An answer's citations lead to their sections, and on a codebase story to the map.
+  const cites: Cites = {
+    label: (id) => byId.get(id)?.label,
+    go,
+    showOnMap: story.kind === "codebase" ? (ids) => dispatch(Action.ShowOnMap({ ids: onTheMap(story, ids) })) : undefined,
   }
 
   return (
@@ -224,9 +232,9 @@ const App = ({ story, comments }: { story: Story; comments: ReadonlyArray<Commen
       {sidebar && <Outline story={story} state={state} unsaved={unsaved} onGo={go} dispatch={dispatch} />}
       <main class="pane" ref={pane} onClickCapture={askAbout}>
         {state.view === "map"
-          ? <Canvas scene={sceneFor(story, undefined)} partsOf={(id) => story.blocks.filter((b) => b.parent === id).length} onOpen={go} />
+          ? <Canvas scene={sceneFor(story, undefined)} partsOf={(id) => story.blocks.filter((b) => b.parent === id).length} lit={state.lit} onOpen={go} />
           : <Document story={story} comments={state.comments} onGo={go}
-              open={open && threadKey(open.blockId, open.quote)} anchors={anchors}
+              open={open && threadKey(open.blockId, open.quote)} anchors={anchors} cites={cites}
               onOpen={openThread} onClose={closeThread}
               onRemoveThread={(blockId, quote) => { dispatch(Action.RemoveThread({ blockId, quote })); setOpen(undefined) }}
               onChange={(c, text) => dispatch(Action.UpdateComment({ comment: Comment.Draft({ id: c.id, blockId: c.blockId, quote: c.quote, text }) }))}

@@ -64,7 +64,7 @@ The viewer, schema reference and validator live in the sibling `storyline` skill
 9. **Open it.** Run the server in the background:
 
    ```sh
-   node ~/.claude/skills/storyline/viewer/server.mjs --story story.json --open
+   node ~/.claude/skills/storyline/viewer/server.mjs --story story.json --repo <repo root> --open
    ```
 
    The server takes a free port and prints a line that starts with
@@ -75,7 +75,8 @@ The viewer, schema reference and validator live in the sibling `storyline` skill
    you did not start.
 
    Questions from the viewer are answered through headless Claude Code (`--harness claude`,
-   the default). No other harness exists yet. The reader's questions and the answers are kept
+   the default) running Sonnet in `--repo`, with only Read, Grep and Glob, so answers can check
+   the code on disk and cite sections of the story. No other harness exists yet. The reader's questions and the answers are kept
    in `story.comments.json` beside the story, so they survive a reload and you can read them.
 
 ## Reporting back

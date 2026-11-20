@@ -181,6 +181,20 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .turn .a { margin: 0; white-space: pre-wrap; font: 0.9375rem/1.6 var(--serif); }
 .turn .a.streaming::after { content: ""; display: inline-block; width: 0.5em; height: 1em; margin-left: 0.15em; vertical-align: text-bottom; background: var(--muted); border-radius: 1px; animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
+/* While the answerer reads the code, the thread says what it is looking at. */
+.turn .a.activity { display: flex; align-items: center; gap: 0.5rem; font: 0.8125rem/1.5 var(--mono); color: var(--faint); overflow-wrap: anywhere; }
+.turn .a.activity::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--survey); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
+/* A section an answer cites, and the way to see the cited sections on the map. */
+.cite { display: inline; padding: 0; font: 500 0.85em var(--ui); color: var(--ink); background: none; border: 0; border-radius: 0.2rem;
+  text-decoration: underline; text-decoration-color: var(--survey); text-decoration-thickness: 2px; text-underline-offset: 3px; transition: background var(--ease); }
+.cite:hover { background: var(--line); }
+.cite:active { background: var(--rule); }
+.show-map { justify-self: start; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem 0.25rem 0.45rem; font: 500 0.75rem var(--ui); color: var(--muted);
+  background: none; border: 1px solid var(--line); border-radius: 999px; transition: color var(--ease), border-color var(--ease), transform var(--ease); }
+.show-map .icon { width: 1rem; height: 1rem; }
+.show-map:hover { color: var(--ink); border-color: var(--rule); }
+.show-map:active { transform: scale(.97); }
 .turn .a.error { display: flex; align-items: center; gap: 0.5rem; color: var(--del); font-family: var(--ui); }
 .composer { display: flex; align-items: end; gap: 0.5rem; padding: 0.4rem 0.4rem 0.4rem 0.75rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r3); transition: border-color var(--ease); }
 .composer:focus-within { border-color: var(--muted); }
@@ -204,6 +218,9 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .node { position: absolute; display: flex; flex-direction: column; gap: 8px; padding: 0 14px 12px;
   background: var(--sheet); border: 1px solid var(--ink); border-radius: 2px; cursor: pointer; user-select: none; }
 .node:hover { border-color: var(--survey); box-shadow: 0 0 0 1px var(--survey); }
+.node { transition: opacity 200ms ease, box-shadow 200ms ease; }
+.lighting .node:not(.lit) { opacity: .4; }
+.node.lit { border-color: var(--survey); box-shadow: 0 0 0 3px var(--survey); }
 .node-kind { margin: 0 -14px; padding: 3px 14px; font: 12.5px/1.4 var(--ui); color: var(--muted); border-bottom: 1px solid var(--line); background: var(--panel); }
 .node[data-kind="Risk"] { border-left: 4px solid var(--amber); }
 .node-title { font: 600 16px/1.25 var(--ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

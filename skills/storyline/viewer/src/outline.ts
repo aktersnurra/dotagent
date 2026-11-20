@@ -31,3 +31,13 @@ export const outlineRows = (story: Story, collapsed: ReadonlyArray<string>): Rea
 /** Every block id in the order it is read, whatever is collapsed. */
 export const readingOrder = (story: Story): ReadonlyArray<string> =>
   outlineRows(story, []).flatMap((r) => (r._tag === "Item" ? [r.block.id] : []))
+
+/** Where cited blocks show on the map, which draws only the top level: each one's top-level block, once each. */
+export const onTheMap = (story: Story, ids: ReadonlyArray<string>): ReadonlyArray<string> => {
+  const byId = new Map(story.blocks.map((b) => [b.id, b]))
+  const top = (id: string): string | undefined => {
+    const b = byId.get(id)
+    return b === undefined ? undefined : b.parent === undefined ? b.id : top(b.parent)
+  }
+  return [...new Set(ids.flatMap((id) => top(id) ?? []))]
+}

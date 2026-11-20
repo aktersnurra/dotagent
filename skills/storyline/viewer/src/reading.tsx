@@ -1,6 +1,7 @@
-import { Body, anchorText, showsAnchorInPanel } from "./body.tsx"
+import { Body, showsAnchorInPanel } from "./body.tsx"
+import { anchorText } from "./prompt.ts"
 import { threadKey, type Comment } from "./comment.ts"
-import { Thread } from "./comments.tsx"
+import { Thread, type Cites } from "./comments.tsx"
 import { Icon } from "./icons.tsx"
 import { outlineRows } from "./outline.ts"
 import type { Block, Story } from "./story.ts"
@@ -13,6 +14,7 @@ export interface NoteHandlers {
   readonly open: string | undefined
   /** How far down its section each thread's passage sits, in pixels, by thread key. */
   readonly anchors: Readonly<Record<string, number>>
+  readonly cites: Cites
   readonly onOpen: (blockId: string, quote: string) => void
   readonly onClose: () => void
   readonly onRemoveThread: (blockId: string, quote: string) => void
@@ -69,7 +71,7 @@ const Section = (p: SectionProps) => {
         return p.open === key
           ? (
             <div key={key} class="float" style={top}>
-              <Thread quote={quote} turns={turns} onChange={p.onChange} onAsk={p.onAsk} onClose={p.onClose} onRemove={() => p.onRemoveThread(b.id, quote)} />
+              <Thread quote={quote} turns={turns} cites={p.cites} onChange={p.onChange} onAsk={p.onAsk} onClose={p.onClose} onRemove={() => p.onRemoveThread(b.id, quote)} />
             </div>
           )
           : (
@@ -97,7 +99,7 @@ export const Document = (p: { story: Story; comments: ReadonlyArray<Comment>; on
         : r._tag === "Heading" ? <p key={r.text} class="part">{r.text}</p>
         : <Section key={r.block.id} story={story} block={r.block} depth={r.depth} step={r.step}
             notes={p.comments.filter((c) => c.blockId === r.block.id)}
-            open={p.open} anchors={p.anchors}
+            open={p.open} anchors={p.anchors} cites={p.cites}
             onGo={p.onGo} onOpen={p.onOpen} onClose={p.onClose} onRemoveThread={p.onRemoveThread} onChange={p.onChange} onAsk={p.onAsk} />,
       )}
     </article>
