@@ -7,6 +7,9 @@ to tune by feel.
 
 ## The rule
 
+Gate first: skip motion on keyboard-triggered and 100+/day actions, and give every
+animation a named purpose (`motion-craft.md`). Then:
+
 Every user action gets a visible response within ~100 ms. Every state change animates.
 Every async action shows progress. Motion priority, loudest to quietest:
 press feedback > state change > entrance > ambient. Do not animate ambient things
@@ -16,12 +19,13 @@ before the first three are done.
 
 ```css
 :root {
-  --dur-press: 90ms;   /* press down/up */
+  --dur-press: 120ms;  /* press down/up (100-160) */
   --dur-fast: 150ms;   /* hover, color, small state */
   --dur-base: 240ms;   /* panels, toggles, reveal */
-  --dur-slow: 420ms;   /* hero, page-level */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);        /* default: fast start, soft landing */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* slight overshoot: toggles, pops */
+  --dur-slow: 420ms;   /* hero, page-level; modals/drawers only */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* default: fast start, soft landing */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);    /* on-screen movement */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* slight overshoot: toggles, pops only; bounce is the exception, not the default */
 }
 ```
 

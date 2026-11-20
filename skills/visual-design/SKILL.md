@@ -14,6 +14,8 @@ Rules are tagged by provenance so you know how hard to lean on them:
 - **[video]** — a heuristic from design talks this skill was built from. Useful defaults,
   not standards. Break them with a reason.
 - **[practice]** — established practice (WCAG, OKLCH, common design-system conventions).
+- **[emil]** — Emil Kowalski's design-engineering skills (MIT): firm, specific, one
+  practitioner's opinions on motion and interaction. Strong defaults, not standards.
 
 ## Core idea
 
@@ -65,8 +67,11 @@ depth; desaturate bright chips; backgrounds can be tinted, not only gray.
 
 **Feedback and motion** [video + practice]: defaults and copy-paste CSS are in
 `references/feedback-kit.md`. Name the technique (keyframes, spring, layout transition, gesture,
-particles), never "add animation". Eased or spring motion, never linear. One hero moment,
-not motion everywhere. See `references/states-and-motion.md`.
+particles), never "add animation". Eased or spring motion, never linear and never
+ease-in on UI. Gate first: no motion on keyboard-triggered or 100+/day actions; UI under
+~300 ms (modals, drawers, toasts excepted); transform/opacity only; transitions, not
+keyframes, for anything retriggerable [emil]. One hero moment, not motion everywhere.
+See `references/motion-craft.md` and `references/states-and-motion.md`.
 
 **Imagery** [video + practice]: images carry meaning and scanning speed; use them where
 they identify or create appetite, and give them real space. Direct image generation with
@@ -77,6 +82,8 @@ See `references/imagery.md`.
 
 - `references/color.md` — building a palette, ramps, semantic colors, contrast, dark mode.
 - `references/feedback-kit.md` — default motion/feedback tokens and CSS; read this first for any interactive UI.
+- `references/motion-craft.md` — gate (should it animate), easing/duration, physicality, performance, choreography, review table [emil].
+- `references/gestures-and-mobile.md` — drag/swipe/sheet physics, mobile-web fixes, small type details [emil].
 - `references/principles.md` — why the rules work (response time, gestalt, Fitts, readability, motion); use when a case is not covered.
 - `references/scannability-and-decisions.md` — edges, differentiation, and filters/pickers that show consequences.
 - `references/states-and-motion.md` — state matrix, feedback, motion techniques, QA edge cases.
@@ -92,4 +99,6 @@ See `references/imagery.md`.
 - Looks right at max system text size and in dark mode; nothing clips or overlaps.
 - Shadows and borders are quiet; color means something.
 - Images are the right size for their slot and text over them is readable.
-- Motion has a purpose and returns to a rest state.
+- Motion has a purpose and returns to a rest state; none on keyboard-triggered actions.
+- No `transition: all`, `scale(0)` entrances, or ease-in; hover motion is gated by
+  `(hover: hover)`; reduced-motion variant ships with the animation.

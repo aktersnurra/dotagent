@@ -38,7 +38,7 @@ but practical first.
 | Need | Technique |
 | --- | --- |
 | Choreographed A→B sequence | Keyframes (three is often enough) |
-| Press, toggle, element entrance | Spring or ease-in/ease-out; never linear |
+| Press, toggle, element entrance | Spring or ease-out; never linear, never ease-in |
 | Direct manipulation | Gesture-driven: follow the finger, then overshoot and settle |
 | World that feels physical | Physics simulation |
 | Element follows a path / shape morph | SVG path, path morph |
@@ -57,8 +57,7 @@ Rules:
 - Tuning: a press that feels wrong usually needs a different easing (faster accelerate
   or slower start). Crooked morph edges: smooth the path with more points [video].
 - Honor reduced-motion preferences [practice].
-- Durations: no numbers come from the source material; start around 150–250 ms for
-  small UI transitions and tune by feel [practice].
+- Durations, easing, and whether to animate at all: see `motion-craft.md`.
 
 ## QA edge cases (agents miss these)
 
@@ -71,6 +70,11 @@ Rules:
 - Very fast taps and swipes; animations after navigating away and back.
 - One tap should not dim or break unrelated elements; focus should not be lost mid-flow.
 - Performance: scroll jank, and never load an image ~10x larger than its displayed size.
+- Worst-case data [emil]: feed the UI long unbreakable emails/URLs/filenames, one-letter
+  and CJK/RTL/emoji names, a missing name, 0/1/page-size+1/1,000+ items, `null`/`NaN`,
+  0 and 1 in plurals, 142% progress, long German-style labels (+30% copy), a 404 avatar,
+  a 4000x200 image, every status at once, a 320 px container. Look for overflow, clipped
+  diacritics, wrong initials, layout jump on live numbers (`tabular-nums`), raw `null`.
 
 ## Premium is evidence of quality
 

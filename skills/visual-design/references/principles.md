@@ -84,8 +84,9 @@ Justifies: max-width on prose, line-height tokens, aligned numeric columns.
 
 **Motion should explain, not decorate [established].** Good motion shows where something
 came from and went (spatial continuity) and what caused what (causality). Entering
-elements decelerate (ease-out), leaving ones accelerate (ease-in), and duration grows
-with distance traveled.
+elements decelerate (ease-out); leaving ones also use ease-out but shorter, since
+ease-in delays the moment the user watches most [emil]. Duration grows with distance
+traveled.
 Justifies: slide from the trigger, short exits, no travel on trivial changes, no linear
 easing on UI motion.
 
