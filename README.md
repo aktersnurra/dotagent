@@ -1,6 +1,6 @@
 # .agent
 
-Personal coding harness configuration (Claude Code and Pi) — harness-specific guidance,
+Personal coding harness configuration (Claude Code, OpenCode, and Pi) — harness-specific guidance,
 global settings, and skills symlinked into each harness's config directory.
 
 ## Structure
@@ -10,8 +10,9 @@ dotagent/
 ├── AGENTS.md          # Shared agent operating instructions
 ├── claude.settings.json # Claude Code settings
 ├── pi.settings.json   # Pi provider, model, thinking, and theme defaults
-├── install            # Install Claude Code, Herdr, tuicr, and Pi
+├── install            # Install Claude Code, OpenCode, Herdr, tuicr, and Pi
 ├── install-claude     # Claude Code: symlinks + plugin install
+├── install-opencode   # OpenCode: AGENTS.md, skill, and command symlinks
 ├── install-herdr      # Herdr: config.toml, scripts, and plugin symlinks
 ├── install-tuicr      # tuicr: config.toml + theme symlinks
 ├── install-pi         # Pi: symlinks, packages, and theme
@@ -57,10 +58,11 @@ dotagent/
 ## Install
 
 ```sh
-./install            # Claude Code and default Pi profile
+./install            # Claude Code, OpenCode, and default Pi profile
 ./install --pi-dir ~/.pi/work
 ./install --pi-dir ~/.pi/work --provider github-copilot
 ./install-claude     # Claude Code only
+./install-opencode   # OpenCode only
 ./install-herdr      # Herdr only
 ./install-tuicr      # tuicr only
 ./install-pi         # Pi only
@@ -99,10 +101,11 @@ selected workspace's stack base.
 
 ## Harness config locations
 
-| Harness     | Context file          | Skills              | Settings                  |
-| ----------- | --------------------- | ------------------- | ------------------------- |
-| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/` | `~/.claude/settings.json` |
-| Pi          | `<pi-dir>/AGENTS.md`  | `<pi-dir>/skills/`  | `<pi-dir>/settings.json`  |
+| Harness     | Context file                   | Skills                       | Settings                            |
+| ----------- | ------------------------------ | ---------------------------- | ----------------------------------- |
+| Claude Code | `~/.claude/CLAUDE.md`          | `~/.claude/skills/`          | `~/.claude/settings.json`           |
+| OpenCode    | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/skills/` | `~/.config/opencode/opencode.jsonc` |
+| Pi          | `<pi-dir>/AGENTS.md`           | `<pi-dir>/skills/`           | `<pi-dir>/settings.json`            |
 
 ## Plugins (Claude Code)
 
