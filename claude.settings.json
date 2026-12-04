@@ -92,9 +92,23 @@
   },
   "sandbox": {
     "enabled": true,
+    "excludedCommands": [
+      "gh *",
+      "jj git *",
+      "git fetch *",
+      "git pull *",
+      "git push *"
+    ],
+    "network": {
+      "allowUnixSockets": ["~/.config/herdr/herdr.sock"]
+    },
     "filesystem": {
       "allowWrite": [
         "~/.local/share/wiki",
+        "~/.local/state/looter",
+        "~/.cache/uv",
+        "~/projects",
+        "~/work",
         "~/projects/dotagent/.jj",
         "~/projects/dotagent/.git"
       ],

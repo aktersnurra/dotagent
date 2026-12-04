@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-temp_dir="$(mktemp -d)"
+temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotagent-test.XXXXXX")"
 dotfiles_dir="$temp_dir/dotfiles"
 log_file="$temp_dir/install.log"
 
