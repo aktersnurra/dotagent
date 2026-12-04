@@ -1,7 +1,8 @@
 # .agent
 
-Personal coding harness configuration (Claude Code, OpenCode, and Pi) — harness-specific guidance,
-global settings, and skills symlinked into each harness's config directory.
+This repository holds personal configuration for the Claude Code, OpenCode, and Pi coding
+harnesses. The install scripts symlink the shared guidance, settings, and skills into the
+config directory of each harness.
 
 ## Structure
 
@@ -72,32 +73,39 @@ dotagent/
 
 ## Pi execution and network guard
 
-`install-pi` installs the optional [execution/network guard](pi/extensions/pi-exec-guard/README.md).
-It stays inactive unless `PI_EXEC_GUARD=1` is set when Pi loads it, and requires
-`OPENROUTER_API_KEY`. Local rules and Jev 1.13 assess covered execution/web/MCP calls;
-risky or uncertain calls require one-call approval. Classifier failures block execution.
-Classifier-eligible commands and arguments are sent to OpenRouter/TypeSafe. This is a
-best-effort guardrail, not a sandbox or firewall; read the linked privacy and coverage limits.
+`install-pi` installs the optional [execution and network guard](pi/extensions/pi-exec-guard/README.md).
+The guard stays off until you set `PI_EXEC_GUARD=1` before Pi loads it. The guard also
+needs `OPENROUTER_API_KEY`.
+
+Local rules and Jev 1.13 check each covered execution, web, or MCP call. A risky or
+uncertain call needs your approval for that one call. If the classifier fails, the guard
+blocks the call. The guard sends each command that goes to the classifier, with its
+arguments, to OpenRouter/TypeSafe.
+
+The guard is a best-effort guardrail. It is not a sandbox or a firewall. Read the linked
+README for its privacy and coverage limits.
 
 ## Herdr keybindings
 
-Prefix is `ctrl+a`, matching tmux. Custom bindings on top of the defaults:
+The prefix is `ctrl+a`, the same as in tmux. This config adds these bindings to the defaults:
 
 | Key              | Does                                                                   |
 | ---------------- | ---------------------------------------------------------------------- |
 | `prefix+a`       | Fuzzy-pick any agent, ranked by attention then most-recent activity    |
 | `prefix+u`       | Jump to the agent that needs attention (blocked, then done, then idle) |
 | `prefix+o`       | Fuzzy-pick a repo or jj workspace and open it as a workspace           |
-| `prefix+d`       | Review in tuicr in a split pane: the working copy, or the last commit  |
+| `prefix+d`       | Review in a tuicr split pane: working copy or last non-empty commit    |
 | `prefix+f`       | Fuzzy-pick a repo/jj workspace, then a tracked file to review in tuicr |
 | `prefix+s`       | Fuzzy-pick a repo/jj workspace, then review its `master`/`main` stack  |
 | `prefix+g`       | lazyjj popup (explains when outside a jj repo)                         |
 | `prefix+shift+g` | New jj workspace in `<repo>.workspaces/<feature>`                      |
 
-`prefix+d` reviews the working copy when it is dirty. A clean working copy is the common
-case under jj, so it falls back to the nearest non-empty ancestor rather than reporting
-nothing to review. `prefix+s` uses `master` when available, otherwise `main`, as the
-selected workspace's stack base.
+If the working copy has changes, `prefix+d` reviews the working copy. Under jj, the
+working copy is usually empty. In that case, `prefix+d` reviews the last non-empty commit
+instead.
+
+`prefix+s` uses `master` as the stack base of the selected workspace. If `master` does
+not exist, `prefix+s` uses `main`.
 
 ## Harness config locations
 
@@ -132,7 +140,7 @@ selected workspace's stack base.
 | `tiger-style`                 | Naming functions, types, designing APIs                                  |
 | `transcribing-youtube-videos` | Answering a question from a YouTube video's audio/captions               |
 | `tuicr`                       | Opening a review pane, reading review comments back (vendored upstream)  |
-| `type-driven`                 | Modelling errors, designing interfaces, ADTs, ROP                        |
+| `type-driven`                 | Modeling errors, designing interfaces, ADTs, ROP                         |
 | `component-ui`                | Building UI from existing project components before writing new ones     |
 | `ui-design`                   | Designing or reviewing screens, components, and layouts                  |
 | `visual-design`               | Spacing, type, color palettes, states, motion, image direction           |
