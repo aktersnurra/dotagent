@@ -37,6 +37,7 @@ Ask only when an unresolved conflict changes the outcome.
 - Use domain/design skills for model-heavy work: `system-design`,
   `type-driven-development`, `tiger-style`.
 - Use language skills for language-specific work: `elixir`, `ocaml`.
+- Use `o11y` when adding or reviewing logging, metrics, tracing, or telemetry events.
 - Use `bonsai` for Bonsai state, effects, components, and tests.
 - Use `ui-design` for screens, components, layouts, and visual design review.
   Use the frontend-design plugin when available.
