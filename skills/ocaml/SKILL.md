@@ -3,7 +3,7 @@ name: ocaml
 description: OCaml-specific idioms and library conventions. Use when writing
   or reviewing OCaml code, or when the user mentions Eio, Lwt, effect handlers,
   GADTs, functors, module types, QCheck, Ortac, dune, Base, Core, Sexplib,
-  Command, config-as-code, or algebraic effects.
+  Command, Logs, OpenTelemetry, config-as-code, or algebraic effects.
 ---
 
 ## Type-driven design in OCaml
@@ -48,6 +48,32 @@ description: OCaml-specific idioms and library conventions. Use when writing
 - Use structured concurrency: `Eio.Switch` for resource lifetimes, `Fiber.fork_promise`
   for parallel work.
 - Do not mix Eio and Lwt in the same module.
+
+## Observability
+
+The shared rules are in the `o11y` skill. These are the OCaml specifics.
+
+- Use the `Logs` library. If the project already logs with Async's `Log` or `ppx_log`,
+  follow that instead of adding a second logger.
+- Give each module or subsystem its own source:
+  `let src = Logs.Src.create "app.orders"` and
+  `module Log = (val Logs.src_log src : Logs.LOG)`. Sources allow you to set levels per
+  subsystem.
+- Log with the closure form: `Log.info (fun m -> m "payment captured" ~tags)`. The
+  message is formatted only when the level is enabled.
+- Put variable values in tags, not in the format string. Define each tag once with
+  `Logs.Tag.def "order_id" Fmt.string` and reuse it. Check that the reporter prints
+  tags. The default reporter ignores them.
+- Libraries never call `Logs.set_reporter` or `Logs.set_level`. Only the executable
+  configures logging.
+- With Eio, carry correlation IDs in fiber-local storage (`Eio.Fiber.create_key`,
+  `Eio.Fiber.with_binding`) and read them in the reporter. Do not thread them through
+  every function.
+- For traces and metrics, use the `opentelemetry` opam package. Check the installed
+  version's API before you write code against it. `eio-trace` is for local fiber
+  debugging, not for production telemetry.
+- Redact at the type. Make secret-bearing types abstract in the `.mli` without a
+  printer, or mark record fields `[@sexp.opaque]` so `sexp_of_t` does not expose them.
 
 ## Effect handlers
 

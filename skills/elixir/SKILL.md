@@ -4,7 +4,8 @@ description: >
   Elixir/BEAM idioms, OTP design, and library conventions. Use when writing or
   reviewing Elixir code, or when the user mentions Phoenix, LiveView, OTP,
   GenServer, supervision trees, Ecto, raw SQL, SQLite, Broadway, Nerves, Nx,
-  ExUnit, StreamData, hot code reloading, or BEAM concurrency. Also trigger
+  ExUnit, StreamData, Logger, :telemetry, OpenTelemetry, hot code reloading, or
+  BEAM concurrency. Also trigger
   when designing state machines, session runners, data pipelines, embedded
   systems, or ML pipelines in Elixir.
 ---
@@ -58,6 +59,40 @@ have its own clause or its own `handle_*` function.
   invariants). `raise` is not control flow.
 - At supervision boundaries, let the process crash and restart rather than catching
   every error internally.
+
+## Observability
+
+The shared rules are in the `o11y` skill. These are the Elixir specifics.
+
+- Log with a constant message and keyword metadata:
+  `Logger.info("payment captured", order_id: id, amount_cents: cents)`. Do not
+  interpolate values into the message.
+- Set request-wide fields once with `Logger.metadata/1` at the boundary (plug, LiveView
+  mount, job start). `Plug.RequestId` already sets `request_id`.
+- Metadata keys appear in output only if the formatter lists them
+  (`config :logger, :default_formatter, metadata: [...]`) or a JSON formatter is used.
+  Check the config when you add a key.
+- Phoenix, Ecto, Oban, Broadway, and Finch already emit `:telemetry` events. Attach to
+  those before you add your own.
+- For your own units of work, use `:telemetry.span/3`. It emits `:start`, `:stop`, and
+  `:exception` events with a `duration` in native time units.
+- Attach handlers with a captured remote function (`&MyApp.Telemetry.handle_event/4`),
+  not an anonymous function. Handlers run synchronously in the emitting process, so
+  keep them cheap. A handler that raises is detached.
+- Define metrics with `Telemetry.Metrics` in the app's telemetry supervisor. Convert
+  durations with `unit: {:native, :millisecond}`. `tags:` become metric labels, so keep
+  them bounded.
+- For tracing, libraries depend only on `opentelemetry_api`. The application owns the
+  SDK and exporter. Use `OpenTelemetry.Tracer.with_span/2` and the existing
+  instrumentation packages (`opentelemetry_phoenix`, `opentelemetry_ecto`, and others).
+- Logger metadata and the OpenTelemetry context are process-local. A `Task` or spawned
+  process does not inherit them. Capture them before you spawn and set them inside, or
+  use `OpentelemetryProcessPropagator.Task`.
+- Redact at the type: `@derive {Inspect, except: [:token]}` on structs, `redact: true`
+  on Ecto fields, and `:filter_parameters` in Phoenix config.
+- Test events that other code depends on with
+  `:telemetry_test.attach_event_handlers/2` and `assert_received`. Do not assert on log
+  text with `capture_log`.
 
 ## Phoenix and LiveView
 
