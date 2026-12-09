@@ -9,6 +9,7 @@ export const AGENT_VISIBLE_SKILL_NAMES: ReadonlySet<string> = new Set([
   "hegel",
   "jj",
   "mcp-scripting",
+  "o11y",
   "ocaml",
   "pi-lens-ast-grep",
   "pi-lens-lsp-navigation",

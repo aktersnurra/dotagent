@@ -16,6 +16,7 @@ const expectedAgentVisible = [
   "hegel",
   "jj",
   "mcp-scripting",
+  "o11y",
   "ocaml",
   "pi-lens-ast-grep",
   "pi-lens-lsp-navigation",
@@ -36,9 +37,9 @@ const expectedAgentVisible = [
   "writing-skills",
 ] as const;
 
-test("checked-in Startup defaults match the approved 28 skills", () => {
+test("checked-in Startup defaults match the approved 29 skills", () => {
   assert.deepEqual([...AGENT_VISIBLE_SKILL_NAMES].sort(), [...expectedAgentVisible].sort());
-  assert.equal(AGENT_VISIBLE_SKILL_NAMES.size, 28);
+  assert.equal(AGENT_VISIBLE_SKILL_NAMES.size, 29);
   assert.equal(defaultSkillVisibility("systematic-debugging"), "startup");
   assert.equal(defaultSkillVisibility("wiki"), "manual");
   assert.equal(defaultSkillVisibility("new-package-skill"), "manual");
