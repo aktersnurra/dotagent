@@ -16,7 +16,6 @@ else
   install -m 644 "$DOTFILES/claude.settings.json" "$CLAUDE/settings.json"
 fi
 ln -sf "$DOTFILES/claude.statusline" "$CLAUDE/statusline"
-ln -sf "$DOTFILES/.claude/agents/implementer.md" "$CLAUDE/agents/implementer.md"
 
 for hook in "$DOTFILES/hooks"/*; do
   ln -sf "$hook" "$CLAUDE/hooks/$(basename "$hook")"
