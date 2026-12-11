@@ -21,8 +21,11 @@ Ask only when an unresolved conflict changes the outcome.
 
 - Use skills available in the active harness. If a required skill is unavailable,
   state the limitation. Continue when the remaining guidance is sufficient.
-- Use the applicable Superpowers skills for features, patches, bug fixes, refactors,
-  planning, implementation, review, and verification.
+- If Superpowers is installed in the active harness, use its applicable skills for
+  features, patches, bug fixes, refactors, planning, implementation, review, and
+  verification. `using-superpowers`, `brainstorming`, `test-driven-development`,
+  `systematic-debugging`, and `verification-before-completion` below come from it; skip
+  them when it is not installed.
 - Use `using-superpowers` at conversation start and whenever a Superpowers workflow may
   apply.
 - Use `brainstorming` before creative changes or behavior changes unless the user has
@@ -33,9 +36,13 @@ Ask only when an unresolved conflict changes the outcome.
   contracts that hold across many inputs, in languages Hegel supports.
 - Use `systematic-debugging` before fixing bugs, failing tests, or unexpected behavior.
 - Use `verification-before-completion` before claiming work is done, fixed, or passing.
+- Only the user starts `ui-design`, `component-ui`, `visual-design`, `type-driven`,
+  `hegel`, and `bonsai`. Where a rule below or above names one, follow it if the user has
+  started it; otherwise suggest it when it would help and continue without it. The
+  `hegel-skill:hegel` plugin skill, where installed, may be used directly.
 - Use `jj` for all Jujutsu operations.
 - Use domain/design skills for model-heavy work: `system-design`,
-  `type-driven-development`, `tiger-style`.
+  `tiger-style`, and `type-driven` when the user starts it.
 - Use language skills for language-specific work: `elixir`, `ocaml`.
 - Use `o11y` when adding or reviewing logging, metrics, tracing, or telemetry events.
 - Use `bonsai` for Bonsai state, effects, components, and tests.
@@ -79,6 +86,21 @@ Ask only when an unresolved conflict changes the outcome.
   Name the checks and distinguish passed, failed, and not run.
 - Review the final diff for scope, accidental edits, and consistency with the request.
 - If verification fails, report the failure and keep the work open.
+
+## Toolchains
+
+- Use the versions the project pins: mise.toml or .tool-versions through mise, and
+  the project's opam switch for OCaml.
+- When a dev tool is missing, pin it in the project with `mise use <tool>@<version>`.
+  Do not install globally (npm -g, pip --user, cargo install, curl | sh, system
+  packages) or edit the global mise config.
+- Keep agent-written mise.toml to `[tools]`. Do not add `[env]`, `[hooks]` or
+  `[settings]`, and never run `mise trust`. If mise reports an untrusted config,
+  stop and ask.
+- OCaml libraries and tools (dune, ocaml-lsp-server) go through opam in a local
+  switch; mise provides only the opam binary.
+- Erlang and Elixir come from mise; pin an Elixir build whose `-otp-NN` suffix
+  matches the pinned Erlang major.
 
 ## Model usage
 
