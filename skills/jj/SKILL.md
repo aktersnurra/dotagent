@@ -44,35 +44,14 @@ jj workspace rename <old> <new>
 jj workspace update-stale
 ```
 
-Cleaning up a workspace:
+Cleaning up a workspace, from any workspace:
 
 ```sh
-# From any workspace:
 jj workspace forget <name>
-rm -rf ../repo.workspaces/<name>
-```
-
-Or, from inside the workspace being removed:
-
-```sh
-jj workspace forget
-cd ..
-rm -rf <workspace-dir>
 ```
 
 `jj workspace forget` only unregisters the workspace from jj. It does not delete the
-directory.
-
-Typical tmux / parallel Claude Code setup:
-
-```sh
-# From the root repo directory:
-mkdir -p ../repo.workspaces
-jj workspace add ../repo.workspaces/agent-a --name agent-a
-jj workspace add ../repo.workspaces/agent-b --name agent-b
-
-# Each tmux pane: cd into the respective workspace directory.
-```
+directory. Tell the user the directory's path and let them delete it.
 
 Do not use workspaces as a substitute for normal jj changes. Use:
 
@@ -82,41 +61,9 @@ jj new
 
 when you only need to start a new change in the current checkout.
 
-## Basic operations
+## Diffs
 
-- `jj st` — status (alias for `jj status`)
-- `jj log` — history (default graph view)
-- `jj diff` — diff of working copy
-- `jj diff --git` — Git-style unified diff, useful for patches and LLMs
-- `jj describe -m "message"` — set commit message for current change
-- `jj new` — start a new change on top of @
-- `jj squash` — fold working copy into parent
-- `jj split` — split current change into two
-- `jj edit <rev>` — move @ to an existing commit for amendment
-- `jj undo` — undo the last operation
-
-## Recommended diff configuration
-
-Prefer Git-style diffs so patches are easier for humans, tools, and LLMs to understand.
-
-```sh
-jj config set --user ui.diff.format git
-jj config set --user diff.git.show-path-prefix true
-jj config set --user diff.git.context 3
-```
-
-Equivalent config:
-
-```toml
-[ui.diff]
-format = "git"
-
-[diff.git]
-show-path-prefix = true
-context = 3
-```
-
-After this, plain `jj diff` should emit familiar Git-style unified diffs.
+- Use `jj diff --git` for unified diffs.
 
 ## Commit messages
 
@@ -183,12 +130,6 @@ After this, plain `jj diff` should emit familiar Git-style unified diffs.
 - Conflicts can be committed and resolved later — this is intentional.
 - Do not attempt to resolve conflicts with raw file edits unless the conflict markers
   are simple.
-
-## GPG signing
-
-- If commits require GPG signing, ensure `jj` is configured with the correct signing key
-  before pushing.
-- `jj config set --user signing.key <keyid>`
 
 ## What to avoid
 
