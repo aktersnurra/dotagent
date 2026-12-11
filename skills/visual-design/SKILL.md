@@ -1,6 +1,7 @@
 ---
 name: visual-design
 description: Visual craft for UI — spacing and grids, typography, color schemes and palettes, shadows, dark mode, icons and buttons, interaction states, motion, and imagery (art direction, AI image generation, text over images). Use when building, polishing, or reviewing the look and feel of an interface, when choosing or generating a color palette, or when sourcing and directing images. Complements `ui-design`, which owns screen structure, hierarchy, and copy.
+disable-model-invocation: true
 ---
 
 # Visual design

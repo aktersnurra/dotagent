@@ -1,6 +1,7 @@
 ---
 name: component-ui
 description: Build UI by reusing existing components instead of writing them from scratch. Use when adding or changing any UI element in a Phoenix/LiveView or Bonsai/OCaml project, or when tempted to hand-roll a toast, dialog, dropdown, command menu, drawer, tabs, or animated number. Covers inventorying the project's components, the reuse order, picking foundations vs specialists vs showpiece components, and adapting them to the project's tokens. Complements `ui-design` (structure) and `visual-design` (surface).
+disable-model-invocation: true
 ---
 
 # Component-first UI
