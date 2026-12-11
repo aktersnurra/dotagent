@@ -29,9 +29,40 @@
       "Bash(printenv*)",
       "Bash(set)",
       "Bash(export -p*)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
+  "skillOverrides": {
+    "bonsai": "off",
+    "explain": "off",
+    "first-principles": "off",
+    "grill-me": "off",
+    "grilling": "off",
+    "looter": "off",
+    "pr-story": "off",
+    "socratic-tutor": "off",
+    "tuicr": "off",
+    "wiki": "off",
+    "checkpoint": "off",
+    "deploy-dev": "off",
+    "find-state-machines": "off",
+    "rebase-origin": "off",
+    "sync-master": "off",
+    "tuicr-comments": "off",
+    "anthropic-skills:android-widget-builder": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:google-workspace": "off",
+    "anthropic-skills:import-memory": "off",
+    "anthropic-skills:iphone-widget-builder": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:skill-creator": "off",
+    "anthropic-skills:xlsx": "off"
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -86,7 +117,8 @@
   },
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
-    "hegel-skill@hegeldev": true
+    "hegel-skill@hegeldev": true,
+    "socratic-tutor@synced": false
   },
   "extraKnownMarketplaces": {
     "hegeldev": {
@@ -104,13 +136,6 @@
   },
   "sandbox": {
     "enabled": true,
-    "excludedCommands": [
-      "gh *",
-      "jj git *",
-      "git fetch *",
-      "git pull *",
-      "git push *"
-    ],
     "network": {
       "allowUnixSockets": [
         "~/.config/herdr/herdr.sock"
@@ -121,6 +146,8 @@
         "~/.local/share/wiki",
         "~/.local/state/looter",
         "~/.cache/uv",
+        "~/.local/share/mise",
+        "~/.cache/mise",
         "~/projects",
         "~/work",
         "~/projects/dotagent/.jj",
@@ -136,7 +163,14 @@
         "~/.vault-token",
         "~/.password-store"
       ]
-    }
+    },
+    "excludedCommands": [
+      "gh *",
+      "jj git *",
+      "git fetch *",
+      "git pull *",
+      "git push *"
+    ]
   },
   "syntaxHighlightingDisabled": false,
   "alwaysThinkingEnabled": false,
@@ -154,6 +188,9 @@
     },
     "claude-fable-5-2": {
       "autoCompactWindow": 400000
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "xhigh"
     }
   },
   "tui": "fullscreen",
