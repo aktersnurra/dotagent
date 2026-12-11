@@ -67,7 +67,8 @@ navigate_pane_right = "i"
 # alt+j and alt+k for scrollback, its MODKEY being Mod1Mask, and consumes them
 # before the terminal forwards anything, so a binding on those validates here
 # but is never reached. What remains leaves the inner column as the only one
-# with two free keys stacked vertically.
+# with two free keys stacked vertically. alt+b shadows pi's word-left, which
+# pi also binds to alt+left and ctrl+left.
 #
 # tmux binds M-g and M-s unprefixed, which does not constrain anything: tmux
 # and herdr are never run at the same time.
@@ -90,7 +91,8 @@ toggle_sidebar = "prefix+b"
 
 # Cycle only agents actively working, without replacing the native all-agent
 # previous/next bindings above. alt+d sits on the left hand, clear of the
-# stepping keys, and is free in neovim and st.
+# stepping keys, and is free in neovim and st. It shadows pi's alt+d (delete
+# word forward), which pi also binds to alt+delete.
 [[keys.command]]
 key = "alt+d"
 type = "shell"
