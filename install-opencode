@@ -4,7 +4,7 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OPENCODE="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 
-mkdir -p "$OPENCODE/skills" "$OPENCODE/commands"
+mkdir -p "$OPENCODE/skills" "$OPENCODE/commands" "$OPENCODE/plugins"
 
 ln -sf "$DOTFILES/AGENTS.md" "$OPENCODE/AGENTS.md"
 
@@ -13,6 +13,11 @@ ln -sf "$DOTFILES/AGENTS.md" "$OPENCODE/AGENTS.md"
 for command in "$DOTFILES/commands"/*.md; do
   [[ -e "$command" ]] || continue
   ln -sf "$command" "$OPENCODE/commands/$(basename "$command")"
+done
+
+for plugin in "$DOTFILES/opencode/plugins"/*/; do
+  [[ -d "$plugin" ]] || continue
+  ln -sfn "${plugin%/}" "$OPENCODE/plugins/$(basename "$plugin")"
 done
 
 echo "OpenCode configured."

@@ -1,0 +1,7 @@
+{
+  "name": "dotagent-vim",
+  "type": "module",
+  "exports": {
+    "./tui": "./tui.tsx"
+  }
+}

@@ -27,3 +27,6 @@ for command in "$repo_dir"/commands/*.md; do
   [[ "$(readlink "$config_dir/commands/$(basename "$command")")" == "$command" ]]
 done
 [[ "$(readlink "$config_dir/commands/custom.md")" == "/elsewhere/custom.md" ]]
+for plugin in "$repo_dir"/opencode/plugins/*/; do
+  [[ "$(readlink "$config_dir/plugins/$(basename "$plugin")")" == "${plugin%/}" ]]
+done
