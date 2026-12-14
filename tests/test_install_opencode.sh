@@ -30,3 +30,6 @@ done
 for plugin in "$repo_dir"/opencode/plugins/*/; do
   [[ "$(readlink "$config_dir/plugins/$(basename "$plugin")")" == "${plugin%/}" ]]
 done
+for theme in "$repo_dir"/opencode/themes/*.json; do
+  [[ "$(readlink "$config_dir/themes/$(basename "$theme")")" == "$theme" ]]
+done
