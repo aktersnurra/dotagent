@@ -1,0 +1,109 @@
+#!/bin/sh
+# dispatch: run handoffs as visible claude sessions in herdr, one jj workspace each.
+#
+#   dispatch start <name>...        run .docs/handoffs/<name>.md in its own tab
+#   dispatch land <name> <message>  describe the change, stack it under @, clean up
+#   dispatch drop <name>            abandon the change, clean up
+#
+# DISPATCH_BASE  revision workers start from (default @-)
+# DISPATCH_ARGS  extra claude flags, split on spaces
+set -eu
+
+die() { printf 'dispatch: %s\n' "$*" >&2; exit 1; }
+usage() { sed -n '4,6s/^#  *//p' "$0" >&2; exit 2; }
+
+[ "${HERDR_ENV:-}" = 1 ] || die "not inside herdr"
+root=$(jj workspace root)
+dir=$root/.docs/handoffs
+# Same layout as herdr/new-jj-workspace.sh: one container per repo, never nested.
+case $(basename "$(dirname "$root")") in
+*.workspaces) trees=$(dirname "$root") ;;
+*) trees=$root.workspaces ;;
+esac
+
+start() {
+	name=$1 handoff=$dir/$1.md report=$dir/$1.report.md ws=$trees/$1
+	printf %s "$name" | grep -Eqx '[a-z][a-z0-9_-]{0,31}' || die "bad name: $name"
+	[ -f "$handoff" ] || die "no such handoff: $handoff"
+	[ ! -e "$ws" ] || die "$ws already exists"
+
+	mkdir -p "$trees"
+	rm -f "$report"
+	jj workspace add --name "$name" -r "${DISPATCH_BASE:-@-}" "$ws"
+	# Marks the workspace as ours, so land and drop may delete it. Holds the tab id.
+	: >"$dir/$name.worker"
+
+	tab=$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$ws" --label "$name" --no-focus)
+	printf %s "$tab" | jq -er .result.tab.tab_id >"$dir/$name.worker"
+	pane=$(printf %s "$tab" | jq -er .result.root_pane.pane_id)
+
+	# shellcheck disable=SC2086
+	herdr agent start "$name" --kind claude --pane "$pane" -- \
+		--add-dir "$dir" \
+		${DISPATCH_ARGS:---model opus --permission-mode auto} \
+		--disallowedTools "Bash(jj new:*),Bash(jj commit:*),Bash(jj describe:*),Bash(jj squash:*),Bash(jj rebase:*),Bash(jj git push:*),Bash(git commit:*),Bash(git push:*)" \
+		>/dev/null || {
+		echo "dispatch: $name needs you in its tab (trust prompt?), waiting 2 min" >&2
+		herdr agent wait "$name" --until idle --timeout 120000 >/dev/null
+	}
+	# Return only once the worker is busy, or a following `herdr agent wait` sees it idle and ends.
+	herdr agent prompt "$name" "Read $handoff and do the work it describes, in this directory only. Leave the result in the working copy: do not commit, describe or push. When finished, write $report in under 30 lines: what changed, what you ran and its result, open issues, follow-ups." \
+		--wait --until working --until blocked --timeout 60000 >/dev/null ||
+		die "$name did not start working, check its tab"
+	echo "$name: started in $ws"
+}
+
+# Sets id, and landed if the change is already in the stack. Otherwise saves the worker's
+# last edits; after a landing its workspace is stale and has nothing new to save.
+load() {
+	[ -f "$dir/$1.worker" ] || die "$1 was not started by dispatch from here"
+	id=$(jj log --no-graph -r "\"$1\"@" -T change_id)
+	landed=$(jj log --no-graph -r "$id & ::@-" -T '"yes"')
+	[ -n "$landed" ] || jj -R "$trees/$1" status >/dev/null
+}
+
+cleanup() {
+	tab=$(cat "$dir/$1.worker")
+	if [ -n "$tab" ]; then
+		herdr tab close "$tab" >/dev/null || echo "dispatch: tab for $1 was already gone" >&2
+	fi
+	jj workspace forget "$1"
+	rm -rf "${trees:?}/$1"
+	rm -f "$dir/$1.worker"
+}
+
+land() {
+	load "$1"
+	if [ -z "$landed" ]; then
+		extra=$(jj log --no-graph -r "$id- ~ ::@" -T 'change_id.short() ++ "\n"')
+		[ -z "$extra" ] || die "$1 is not a single change on top of your stack, sort it out by hand"
+		empty=$(jj log --no-graph -r "$id" -T empty)
+		[ "$empty" = false ] || die "$1 changed nothing"
+		jj describe -r "$id" -m "$2"
+		# -B @ keeps the other workers' changes where they are
+		jj rebase -r "$id" -A @- -B @
+	fi
+	conflicts=$(jj log --no-graph -r "$id:: & conflicts()" -T 'change_id.short() ++ " "')
+	[ -z "$conflicts" ] ||
+		die "$1 is in the stack, with conflicts in: $conflicts. Its workspace is kept. Resolve them and run land again to clean up, or drop it to back out"
+	cleanup "$1"
+	jj log -r "$id"
+}
+
+drop() {
+	load "$1"
+	jj abandon "$id"
+	cleanup "$1"
+}
+
+[ $# -ge 2 ] || usage
+cmd=$1; shift
+case $cmd in
+start)
+	mkdir -p "$dir"
+	[ -z "$(jj file list "root:.docs/handoffs" 2>/dev/null)" ] || die "add .docs/ to .gitignore and untrack .docs/handoffs first"
+	for n; do start "$n"; done ;;
+land) [ $# -eq 2 ] || usage; land "$1" "$2" ;;
+drop) [ $# -eq 1 ] || usage; drop "$1" ;;
+*) usage ;;
+esac

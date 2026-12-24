@@ -1,6 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "cleanupPeriodDays": 365,
+  "attribution": {
+    "commit": ""
+  },
   "permissions": {
     "deny": [
       "Bash(rm -rf*)",

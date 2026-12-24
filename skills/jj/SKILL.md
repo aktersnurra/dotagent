@@ -132,6 +132,12 @@ After this, plain `jj diff` should emit familiar Git-style unified diffs.
   footer in the message body.
 - Match the message to the actual change. If the working copy contains unrelated
   changes, split first with `jj split` instead of writing a broad message.
+- Write the body in plain words. Say what was done and why, so someone new to the code
+  can follow. No jargon, semicolons or em dashes.
+- Include benchmarks only if they were already run. Never run one just for the message.
+- Link references when they help.
+- Do not add a co-author line.
+- Do not push unless the user asks.
 
 ## Bookmarks (not branches)
 

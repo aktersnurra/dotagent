@@ -33,8 +33,10 @@ dotagent/
 │   └── themes/
 │       └── no-clown-fiesta.toml  # palette ported from no-clown-fiesta.nvim
 └── skills/
+    ├── advreview/          # Adversarial review of a PR or revision, report only
     ├── bonsai/             # Bleeding-edge Jane Street Bonsai web apps, state, effects, testing
     ├── system-design/      # Explicit, evolvable domain-core design
+    ├── dispatch/           # Run handoffs as parallel Claude sessions in herdr tabs
     ├── elixir/             # Elixir/BEAM, OTP, Phoenix, Ecto, Nx conventions
     ├── explain/            # Detailed explanations, walkthroughs, and durable docs
     ├── first-principles/   # Question assumptions, evaluate designs from scratch
@@ -46,7 +48,9 @@ dotagent/
     ├── ocaml/              # OCaml idioms, Eio, dune, testing conventions
     ├── o11y/               # Logs, metrics, traces, and telemetry conventions
     ├── socratic-tutor/     # Socratic tutoring to mastery (vendored from janestreet/agent_skills)
+    ├── split/              # Break a change into a reviewable jj stack
     ├── tiger-style/        # Tiger Style naming and API design conventions
+    ├── trim/               # Make the current diff smaller without changing behavior
     ├── transcribing-youtube-videos/ # Answer questions from YouTube video audio/captions
     ├── tuicr/               # Launch tuicr for review, read comments back (vendored)
     ├── type-driven/        # Type-driven design and railway-oriented programming
@@ -108,6 +112,27 @@ instead.
 `prefix+s` uses `master` as the stack base of the selected workspace. If `master` does
 not exist, `prefix+s` uses `main`.
 
+## Parallel workers with dispatch
+
+`/dispatch <plan>` turns the current Claude session into an orchestrator. It works only in
+Claude Code inside herdr.
+
+1. The orchestrator writes one handoff per task to `.docs/handoffs/<name>.md` and waits
+   for your approval.
+2. Each worker is a Claude session in its own herdr tab. Its jj workspace is
+   `<repo>.workspaces/<name>`, and it starts from `@-`.
+3. When a worker finishes, you review its changes. Press `prefix+d` in its tab to open
+   tuicr.
+4. If you approve, `land` puts the change directly under `@`. If you reject, `drop`
+   abandons it. Both delete the workspace, including files that jj ignores.
+
+If a landing conflicts, `land` keeps the workspace. Resolve the conflicts and run `land`
+again, or run `drop` to back the landing out.
+
+The repo must ignore `.docs/`. Set `DISPATCH_BASE` to start workers from another
+revision, or `DISPATCH_ARGS` to replace the default `--model opus --permission-mode auto`
+flags.
+
 ## Harness config locations
 
 | Harness     | Context file                   | Skills                       | Settings                            |
@@ -127,8 +152,10 @@ not exist, `prefix+s` uses `main`.
 
 | Skill                         | Trigger                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------ |
+| `advreview`                   | `/advreview <pr or rev>`: try to prove a change should not merge         |
 | `bonsai`                      | Jane Street Bonsai web apps, local graph, Vdom, effects, state, testing   |
 | `system-design`               | Domain cores, verifier pipelines, state machines, LLM artifact workflows |
+| `dispatch`                    | `/dispatch <plan>`: run handoffs as parallel Claude sessions in herdr    |
 | `elixir`                      | Elixir/BEAM code, OTP, Phoenix, Ecto, Nx, ExUnit                         |
 | `explain`                     | Detailed explanations, walkthroughs, app/service overviews, durable docs |
 | `first-principles`            | Questioning assumptions, evaluating a design or approach from scratch    |
@@ -139,8 +166,10 @@ not exist, `prefix+s` uses `main`.
 | `ocaml`                       | OCaml code, Eio, Lwt, GADTs, dune                                        |
 | `o11y`                        | Logging, metrics, tracing, telemetry events, instrumentation review      |
 | `socratic-tutor`              | "Teach me / quiz me / drill me" on a topic (vendored upstream)           |
+| `split`                       | `/split [rev]`: break a change into a reviewable jj stack                |
 | `tiger-style`                 | Naming functions, types, designing APIs                                  |
 | `transcribing-youtube-videos` | Answering a question from a YouTube video's audio/captions               |
+| `trim`                        | `/trim [rev]`: make the diff smaller without changing behavior           |
 | `tuicr`                       | Opening a review pane, reading review comments back (vendored upstream)  |
 | `type-driven`                 | Modeling errors, designing interfaces, ADTs, ROP                         |
 | `component-ui`                | Building UI from existing project components before writing new ones     |
