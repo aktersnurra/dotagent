@@ -70,7 +70,10 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 	grep -qF "brew install terminal-notifier" "$temp_dir/notifier.err"
 else
 	# The warning is macOS-only; other platforms must stay quiet about it.
-	! grep -qF "terminal-notifier" "$temp_dir/notifier.err"
+	if grep -qF "terminal-notifier" "$temp_dir/notifier.err"; then
+		echo "expected install-herdr not to mention terminal-notifier outside macOS" >&2
+		exit 1
+	fi
 fi
 
 # The warning never blocks the install.
