@@ -37,15 +37,26 @@ start() {
 	printf %s "$tab" | jq -er .result.tab.tab_id >"$dir/$name.worker"
 	pane=$(printf %s "$tab" | jq -er .result.root_pane.pane_id)
 
+	# herdr refuses with agent_pane_busy until the new tab's shell is at its prompt.
+	tries=1
 	# shellcheck disable=SC2086
-	herdr agent start "$name" --kind claude --pane "$pane" -- \
+	until err=$(herdr agent start "$name" --kind claude --pane "$pane" -- \
 		--add-dir "$dir" \
 		${DISPATCH_ARGS:---model opus --permission-mode auto} \
 		--disallowedTools "Bash(jj new:*),Bash(jj commit:*),Bash(jj describe:*),Bash(jj squash:*),Bash(jj rebase:*),Bash(jj git push:*),Bash(git commit:*),Bash(git push:*)" \
-		>/dev/null || {
-		echo "dispatch: $name needs you in its tab (trust prompt?), waiting 2 min" >&2
-		herdr agent wait "$name" --until idle --timeout 120000 >/dev/null
-	}
+		2>&1 >/dev/null); do
+		case $err in
+		*agent_pane_busy*)
+			[ "$tries" -lt 10 ] || die "$name did not start: the shell in its tab did not get ready. Run 'dispatch drop $name' before you start it again"
+			tries=$((tries + 1))
+			sleep 1 ;;
+		*)
+			printf '%s\n' "$err" >&2
+			echo "dispatch: $name needs you in its tab (trust prompt?), waiting 2 min" >&2
+			herdr agent wait "$name" --until idle --timeout 120000 >/dev/null
+			break ;;
+		esac
+	done
 	# Return only once the worker is busy, or a following `herdr agent wait` sees it idle and ends.
 	herdr agent prompt "$name" "Read $handoff and do the work it describes, in this directory only. Leave the result in the working copy: do not commit, describe or push. When finished, write $report in under 30 lines: what changed, what you ran and its result, open issues, follow-ups." \
 		--wait --until working --until blocked --timeout 60000 >/dev/null ||

@@ -26,10 +26,27 @@ case "$1 $2" in
 	[ -z "${HERDR_FAIL_TAB:-}" ] || exit 1
 	echo '{"result":{"tab":{"tab_id":"w1:t9"},"root_pane":{"pane_id":"w1:p9"}}}'
 	;;
+"agent start")
+	# HERDR_BUSY is how many starts find the shell busy.
+	if [ "$(grep -c '^agent start' "$HERDR_LOG")" -le "${HERDR_BUSY:-0}" ]; then
+		echo '{"error":{"code":"agent_pane_busy","message":"agent target pane w1:p9 is not an available shell"},"id":"cli:agent:start"}' >&2
+		exit 1
+	fi
+	if [ -n "${HERDR_NOT_READY:-}" ]; then
+		echo '{"error":{"code":"agent_not_ready","message":"agent is not ready"},"id":"cli:agent:start"}' >&2
+		exit 1
+	fi
+	echo '{"result":{}}'
+	;;
 *) echo '{"result":{}}' ;;
 esac
 STUB
-chmod +x "$temp_dir/bin/herdr"
+# Records the pauses between tries, so the tests do not have to sit through them.
+cat >"$temp_dir/bin/sleep" <<'STUB'
+#!/usr/bin/env bash
+printf 'sleep %s\n' "$*" >>"$HERDR_LOG"
+STUB
+chmod +x "$temp_dir/bin/herdr" "$temp_dir/bin/sleep"
 
 cat >"$temp_dir/jj.toml" <<'TOML'
 [user]
@@ -67,6 +84,7 @@ refuses() {
 }
 subjects() { jj log --no-graph -r '::@- ~ root()' -T 'description.first_line() ++ "\n"' 2>/dev/null; }
 workspaces() { jj workspace list 2>/dev/null; }
+calls() { grep -c "^$1" "$HERDR_LOG" || true; }
 
 # Workers get their own workspace in the shared container and land in order under @.
 new_repo landing
@@ -158,6 +176,34 @@ new_repo half-started
 if HERDR_FAIL_TAB=1 run start one; then fail "start should report the herdr failure"; fi
 ok drop one
 [ ! -e "$trees/one" ] || fail "half-started workspace left behind"
+
+# A new tab's shell may need a moment before it can take the agent.
+new_repo busy-twice
+HERDR_BUSY=2 ok start one
+[ "$(calls 'agent start one --kind claude --pane w1:p9 -- ')" = 3 ] || fail "expected two busy tries and a third that starts"
+[ "$(calls 'sleep 1$')" = 2 ] || fail "expected a 1 second pause after each busy try"
+[ "$(calls 'agent wait')" = 0 ] || fail "waited for an agent that had started"
+[ "$(calls 'agent prompt one ')" = 1 ] || fail "worker not prompted after the retries"
+if grep -q 'trust prompt' "$temp_dir/out"; then fail "a busy shell is not a trust prompt"; fi
+
+# A shell that stays busy is reported as such, and drop can clean up.
+new_repo busy-always
+HERDR_BUSY=99 refuses "one did not start: the shell in its tab did not get ready. Run 'dispatch drop one' before you start it again" start one
+[ "$(calls 'agent start')" = 10 ] || fail "expected 10 tries, got $(calls 'agent start')"
+[ "$(calls 'sleep 1$')" = 9 ] || fail "expected a pause between tries only"
+[ "$(calls 'agent wait')" = 0 ] || fail "waited for an agent that never started"
+[ "$(calls 'agent prompt')" = 0 ] || fail "prompted an agent that never started"
+if grep -q 'trust prompt' "$temp_dir/out"; then fail "a busy shell is not a trust prompt"; fi
+ok drop one
+
+# Any other failure may be a trust prompt: one try, then wait for the person.
+new_repo not-ready
+HERDR_NOT_READY=1 ok start one
+[ "$(calls 'agent start')" = 1 ] || fail "only a busy shell is worth another try"
+[ "$(calls 'agent wait one --until idle --timeout 120000$')" = 1 ] || fail "expected a wait for the trust prompt"
+grep -q 'one needs you in its tab (trust prompt?)' "$temp_dir/out" || fail "trust prompt not mentioned"
+grep -q agent_not_ready "$temp_dir/out" || fail "herdr's own error is hidden"
+[ "$(calls 'agent prompt one ')" = 1 ] || fail "worker not prompted after the wait"
 
 # Handoffs must stay out of version control.
 new_repo tracked
