@@ -21,10 +21,13 @@ TUICR_CONFIG_DIR="$tuicr_dir" "$repo_dir/install-tuicr"
 grep -qF 'theme = "no-clown-fiesta"' "$repo_dir/tuicr/config.toml"
 
 # tuicr missing: fails with a manual-install message, no symlinks created.
-# Strip tuicr's own directory from PATH rather than emptying PATH outright,
-# so bash/coreutils used by install-tuicr itself stay resolvable.
-tuicr_bin_dir="$(dirname "$(command -v tuicr)")"
-stripped_path="$(printf '%s' "$PATH" | tr ':' '\n' | grep -vFx "$tuicr_bin_dir" | tr '\n' ':')"
+# Strip every directory that has tuicr from PATH rather than emptying PATH
+# outright, so bash/coreutils used by install-tuicr itself stay resolvable.
+stripped_path=""
+IFS=: read -ra path_dirs <<<"$PATH"
+for path_dir in "${path_dirs[@]}"; do
+  [[ -x "$path_dir/tuicr" ]] || stripped_path+="${stripped_path:+:}$path_dir"
+done
 
 missing_dir="$temp_dir/tuicr-config-missing"
 if PATH="$stripped_path" TUICR_CONFIG_DIR="$missing_dir" "$repo_dir/install-tuicr" \

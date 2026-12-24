@@ -9,6 +9,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# A stub, because install-herdr links its plugin into the running herdr server.
+mkdir -p "$temp_dir/bin"
+printf '#!/bin/sh\n' >"$temp_dir/bin/herdr"
+chmod +x "$temp_dir/bin/herdr"
+PATH="$temp_dir/bin:$PATH"
+
 # herdr already installed: symlinks land.
 herdr_dir="$temp_dir/herdr-config"
 HERDR_CONFIG_DIR="$herdr_dir" "$repo_dir/install-herdr"
@@ -30,10 +36,13 @@ HERDR_CONFIG_DIR="$herdr_dir" "$repo_dir/install-herdr"
 [[ ! -e "$repo_dir/herdr/plugins/next-agent/next-agent" ]]
 
 # herdr missing: fails with a manual-install message, no symlinks created.
-# Strip herdr's own directory from PATH rather than emptying PATH outright,
-# so bash/coreutils used by install-herdr itself stay resolvable.
-herdr_bin_dir="$(dirname "$(command -v herdr)")"
-stripped_path="$(printf '%s' "$PATH" | tr ':' '\n' | grep -vFx "$herdr_bin_dir" | tr '\n' ':')"
+# Strip every directory that has herdr from PATH rather than emptying PATH
+# outright, so bash/coreutils used by install-herdr itself stay resolvable.
+stripped_path=""
+IFS=: read -ra path_dirs <<<"$PATH"
+for path_dir in "${path_dirs[@]}"; do
+	[[ -x "$path_dir/herdr" ]] || stripped_path+="${stripped_path:+:}$path_dir"
+done
 
 missing_dir="$temp_dir/herdr-config-missing"
 if PATH="$stripped_path" HERDR_CONFIG_DIR="$missing_dir" "$repo_dir/install-herdr" \
