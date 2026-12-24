@@ -90,7 +90,10 @@ cmp "$temp_dir/skill-visibility.expected.json" "$pi_dir/skill-visibility.json"
 cmp "$repo_dir/.pi-lens/config.json" "$lens_config"
 [[ ! -e "$temp_dir/home/.pi-lens/lsp.json" ]]
 [[ "$(readlink "$pi_dir/extensions/pi-exec-guard")" == "$expected_guard_link" ]]
-! rg -q 'PI_EXEC_GUARD|OPENROUTER_API_KEY' "$pi_dir/settings.json"
+if rg -q 'PI_EXEC_GUARD|OPENROUTER_API_KEY' "$pi_dir/settings.json"; then
+  echo "install-pi wrote PI_EXEC_GUARD or OPENROUTER_API_KEY into $pi_dir/settings.json" >&2
+  exit 1
+fi
 
 for collision in directory symlink; do
   guard_collision_dir="$temp_dir/guard-$collision"
